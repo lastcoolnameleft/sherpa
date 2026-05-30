@@ -1,5 +1,7 @@
-import data from './data.json';
+import initialData from './data.json';
 import './style.css';
+
+let data = initialData;
 
 // Format date
 function formatDate(iso) {
@@ -152,6 +154,15 @@ window.copyAgentFix = function(repo, url) {
   alert(`Copied agent prompt for ${repo}!`);
 };
 
+// Re-render all sections with current data
+function renderAll() {
+  renderStats();
+  renderAgentBrief();
+  renderTopActions();
+  renderQueues();
+  renderSmokeTests();
+}
+
 // Refresh button
 function initRefresh() {
   const btn = document.getElementById('refresh-btn');
@@ -162,12 +173,16 @@ function initRefresh() {
       const res = await fetch('/api/refresh', { method: 'GET' });
       if (res.ok) {
         const result = await res.json();
+        if (result.data) {
+          data = result.data;
+          renderAll();
+        }
         if (result.changes && result.changes.length > 0) {
           showChanges(result.changes);
         } else {
           btn.textContent = '✅ No changes';
-          setTimeout(() => location.reload(), 1000);
         }
+        setTimeout(() => { btn.textContent = '🔄 Refresh'; btn.disabled = false; }, 2000);
       } else {
         btn.textContent = '❌ Failed';
         setTimeout(() => { btn.textContent = '🔄 Refresh'; btn.disabled = false; }, 3000);
@@ -181,23 +196,19 @@ function initRefresh() {
 }
 
 function showChanges(changes) {
+  // Remove any existing toast
+  document.querySelector('.changes-toast')?.remove();
+
   const toast = document.createElement('div');
   toast.className = 'changes-toast';
   toast.innerHTML = `
     <strong>What changed:</strong>
     <ul>${changes.map(c => `<li>${c}</li>`).join('')}</ul>
+    <button class="btn-dismiss" onclick="this.parentElement.remove()">✕</button>
   `;
   document.body.prepend(toast);
-  setTimeout(() => {
-    toast.remove();
-    location.reload();
-  }, 4000);
 }
 
 // Init
 initRefresh();
-renderStats();
-renderAgentBrief();
-renderTopActions();
-renderQueues();
-renderSmokeTests();
+renderAll();

@@ -423,7 +423,7 @@ header h1 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.25rem;
+  padding: 1rem 2rem 1rem 1.25rem;
   font-size: 0.85rem;
   color: var(--text);
   z-index: 1000;
@@ -446,6 +446,18 @@ header h1 {
   padding: 0.15rem 0;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.changes-toast .btn-dismiss {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 @keyframes slideIn {

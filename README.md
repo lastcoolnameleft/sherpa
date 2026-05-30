@@ -3,6 +3,8 @@
 A personal project coach that tells you **what to work on next** when you have
 an hour of free time.
 
+![Sherpa Dashboard](docs/screenshot.png)
+
 ## Quick Start
 
 ```bash

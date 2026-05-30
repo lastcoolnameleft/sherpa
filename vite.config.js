@@ -16,7 +16,7 @@ function refreshPlugin() {
             readFileSync(`${__dirname}/src/data.json`, 'utf-8')
           );
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, changes: data.changes || [] }));
+          res.end(JSON.stringify({ ok: true, changes: data.changes || [], data }));
         } catch (e) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: e.message }));
