@@ -1,0 +1,143 @@
+# Personal Dashboard Configuration
+# This is the single source of truth for all project metadata.
+# generate.js parses this file to build the dashboard data.
+
+github_user: lastcoolnameleft
+projects_root: ~/git/lastcoolnameleft
+
+# Projects grouped by category
+# priority: 1 (highest) - 5 (lowest)
+# active: whether to pull issues for this project
+# notes: context for prioritization decisions
+# deadline: optional time-bound target
+projects:
+  # --- Products (user-facing apps) ---
+  duckiehunt:
+    category: product
+    description: "Track rubber ducks in the wild"
+    priority: 1
+    active: true
+    tags: [web, fun, outdoor]
+    notes: "Favorite project. Foundation that everything else is based on. Needs to be modern and solid."
+
+  con-quest:
+    category: product
+    description: "Scavenger hunt app for conventions and events"
+    priority: 2
+    active: true
+    tags: [mobile, web, fun]
+    notes: "Going live at Dragon Con 2026. All issues must be resolved before then."
+    deadline: "2026-08-28"
+
+  tracker-platform:
+    category: product
+    description: "Platform for tracking things (PinKeeper)"
+    priority: 2
+    active: true
+    tags: [web, platform]
+
+  capeetal-tracker:
+    category: product
+    description: "Cape tracker app"
+    priority: 3
+    active: true
+    tags: [web]
+    notes: "Live but infrequent use. Would be fun to get more visibility."
+
+  # --- Infrastructure & Tooling ---
+  agent-p:
+    category: infra
+    description: "Agent project — exploring monetization"
+    priority: 2
+    active: true
+    tags: [ai, tooling]
+    notes: "Side project to see if I can generate income with agents."
+
+  vm-config:
+    category: infra
+    description: "Personal VM configuration"
+    priority: 2
+    active: true
+    tags: [devops, config]
+    notes: "Infrastructure foundation. High priority because everything depends on it."
+
+  # --- Content ---
+  lastcoolnameleft-blog:
+    category: content
+    description: "Personal tech blog"
+    priority: 4
+    active: true
+    tags: [writing, personal-brand]
+    notes: "Pretty stable. Only needs attention for new blog posts."
+
+  great-american-tailgate:
+    category: content
+    description: "Tailgate blog"
+    priority: 4
+    active: true
+    tags: [writing, fun]
+    notes: "Infrequent but could use a post — new NFL season is here."
+
+  # --- Maker / Fun ---
+  trebuchet-simulator:
+    category: maker
+    description: "Trebuchet physics simulator"
+    priority: 5
+    active: false
+    tags: [physics, fun, maker]
+
+  d20:
+    category: maker
+    description: "D20 dice project"
+    priority: 5
+    active: false
+    tags: [gaming, maker]
+
+  led-lanyard:
+    category: maker
+    description: "LED lanyard hardware project"
+    priority: 5
+    active: false
+    tags: [hardware, maker]
+
+# Work modes - pick one when you sit down
+# Each mode filters/prioritizes differently
+work_modes:
+  fix-it:
+    description: "Fix bugs and broken things. Get stability back."
+    filters:
+      labels: [bug]
+      categories: [product, infra]
+    sort_by: priority
+    time_estimate: "30-60 min per issue"
+
+  build:
+    description: "Add new features. Make progress on product vision."
+    filters:
+      labels: [enhancement]
+      categories: [product]
+    sort_by: priority
+    time_estimate: "60+ min per feature"
+
+  explore:
+    description: "Bounce around ideas. Try new tech. Have fun."
+    filters:
+      categories: [maker, infra]
+      tags: [ai, fun, maker]
+    sort_by: recent_activity
+    time_estimate: "variable"
+
+  write:
+    description: "Create content. Blog posts, docs, presentations."
+    filters:
+      categories: [content]
+    sort_by: priority
+    time_estimate: "30-90 min per post"
+
+  maintain:
+    description: "Infrastructure, CI/CD, dependencies, cleanup."
+    filters:
+      categories: [infra]
+      labels: [bug]
+    sort_by: staleness
+    time_estimate: "15-45 min per task"

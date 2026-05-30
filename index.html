@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sherpa</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-main">
+        <span class="label">SHERPA</span>
+        <h1>What to work on next</h1>
+        <p class="subtitle">Your projects, ranked by priority. Pick something and go.</p>
+      </div>
+      <div class="header-meta">
+        <span class="meta-timestamp" id="generated-at"></span>
+        <button class="btn-refresh" id="refresh-btn">🔄 Refresh</button>
+      </div>
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="agent-mode">
+      <div class="agent-left">
+        <span class="label">AGENT MODE</span>
+        <h2>Work this with Copilot</h2>
+        <p>The generator writes an AI-ready daily brief. Open it, or paste the prompt below into Copilot so the agent starts from today's ranked queue.</p>
+      </div>
+      <div class="agent-right">
+        <button class="btn-primary" id="copy-brief">Copy agent brief</button>
+        <pre class="agent-brief" id="agent-brief"></pre>
+      </div>
+    </section>
+
+    <section class="top-actions">
+      <span class="label">START HERE</span>
+      <h2>Do these first</h2>
+      <p class="hint">Top actions ranked from the focused project set. Score is only used as sorting fuel; the card tells you the actual count and next move.</p>
+      <div class="action-cards" id="top-actions"></div>
+    </section>
+
+    <section class="queues">
+      <span class="label">QUEUES</span>
+      <h2>Pick the kind of work you have energy for</h2>
+      <div class="queue-grid" id="queues"></div>
+    </section>
+
+    <section class="smoke-tests" id="smoke-section" style="display:none">
+      <span class="label">⚠️ CI/CD HEALTH</span>
+      <h2>Staging smoke test failures</h2>
+      <div id="smoke-tests"></div>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

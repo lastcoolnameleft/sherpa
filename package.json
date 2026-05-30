@@ -1,0 +1,22 @@
+{
+  "name": "sherpa",
+  "version": "1.0.0",
+  "description": "A personal project coach that tells you what to work on next.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "generate": "node generate.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.0.14"
+  },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  }
+}
