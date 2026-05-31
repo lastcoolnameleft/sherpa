@@ -36,7 +36,7 @@ function gh(cmd) {
 }
 
 function fetchRepoIssues(repo) {
-  return gh(`issue list --repo ${GITHUB_USER}/${repo} --state open --limit 20 --json number,title,labels,updatedAt,createdAt,url`);
+  return gh(`issue list --repo ${GITHUB_USER}/${repo} --state open --limit 20 --json number,title,labels,updatedAt,createdAt,url,body`);
 }
 
 function fetchRepoPRs(repo) {
@@ -55,6 +55,12 @@ function scoreIssue(issue, project) {
   
   // Enhancement bonus
   if (labels.includes('enhancement')) score += 10;
+
+  // Severity bonus (from labels: severity:critical, severity:high, etc.)
+  if (labels.includes('severity:critical')) score += 40;
+  else if (labels.includes('severity:high')) score += 25;
+  else if (labels.includes('severity:medium')) score += 15;
+  else if (labels.includes('severity:low')) score += 5;
   
   // Recency bonus (updated in last 7 days)
   const daysSinceUpdate = (Date.now() - new Date(issue.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
@@ -71,6 +77,10 @@ function scoreIssue(issue, project) {
   
   // Penalize smoke test spam (they're auto-generated)
   if (issue.title.startsWith('🚨 Staging smoke test')) score -= 15;
+
+  // Boost untriaged issues so they surface for attention
+  const body = (issue.body || '').trim();
+  if (body.length < 80) score += 10;
   
   return score;
 }
@@ -106,6 +116,7 @@ for (const [repo, config] of Object.entries(PROJECTS)) {
   const prs = fetchRepoPRs(repo);
   
   issues.forEach(issue => {
+    const needsTriage = (issue.body || '').trim().length < 80;
     allIssues.push({
       ...issue,
       repo,
@@ -113,6 +124,7 @@ for (const [repo, config] of Object.entries(PROJECTS)) {
       projectCategory: config.category,
       score: scoreIssue(issue, config),
       projectDesc: config.desc,
+      needsTriage,
     });
   });
   
@@ -196,7 +208,7 @@ const dashboardData = {
 function computeChanges(prev, curr) {
   const changes = [];
   if (!prev) {
-    changes.push('First run — no previous data to compare.');
+    changes.push({ text: 'First run — no previous data to compare.' });
     return changes;
   }
 
@@ -204,18 +216,18 @@ function computeChanges(prev, curr) {
   const prevIssueCount = prev.stats?.totalIssues || 0;
   const currIssueCount = curr.stats.totalIssues;
   if (currIssueCount > prevIssueCount) {
-    changes.push(`+${currIssueCount - prevIssueCount} new issue(s)`);
+    changes.push({ text: `+${currIssueCount - prevIssueCount} new issue(s)` });
   } else if (currIssueCount < prevIssueCount) {
-    changes.push(`${prevIssueCount - currIssueCount} issue(s) closed`);
+    changes.push({ text: `${prevIssueCount - currIssueCount} issue(s) closed` });
   }
 
   // PR count changes
   const prevPRCount = prev.stats?.totalPRs || 0;
   const currPRCount = curr.stats.totalPRs;
   if (currPRCount > prevPRCount) {
-    changes.push(`+${currPRCount - prevPRCount} new PR(s)`);
+    changes.push({ text: `+${currPRCount - prevPRCount} new PR(s)` });
   } else if (currPRCount < prevPRCount) {
-    changes.push(`${prevPRCount - currPRCount} PR(s) merged/closed`);
+    changes.push({ text: `${prevPRCount - currPRCount} PR(s) merged/closed` });
   }
 
   // New issues (by title, across all queues)
@@ -229,24 +241,24 @@ function computeChanges(prev, curr) {
   );
 
   newIssues.slice(0, 5).forEach(i => {
-    changes.push(`📥 New: [${i.repo}] ${i.title}`);
+    changes.push({ text: `📥 New: [${i.repo}] ${i.title}`, url: i.url });
   });
-  if (newIssues.length > 5) changes.push(`   ...and ${newIssues.length - 5} more`);
+  if (newIssues.length > 5) changes.push({ text: `   ...and ${newIssues.length - 5} more` });
 
   closedIssueKeys.slice(0, 5).forEach(key => {
     const prev_issue = Object.values(prev.queues).flat().find(i => `${i.repo}#${i.number}` === key);
-    if (prev_issue) changes.push(`✅ Closed: [${prev_issue.repo}] ${prev_issue.title}`);
+    if (prev_issue) changes.push({ text: `✅ Closed: [${prev_issue.repo}] ${prev_issue.title}`, url: prev_issue.url });
   });
-  if (closedIssueKeys.length > 5) changes.push(`   ...and ${closedIssueKeys.length - 5} more`);
+  if (closedIssueKeys.length > 5) changes.push({ text: `   ...and ${closedIssueKeys.length - 5} more` });
 
   // Top action change
   const prevTop = prev.topActions?.[0];
   const currTop = curr.topActions[0];
   if (prevTop && currTop && `${prevTop.repo}#${prevTop.number}` !== `${currTop.repo}#${currTop.number}`) {
-    changes.push(`🔝 New top action: [${currTop.repo}] ${currTop.title}`);
+    changes.push({ text: `🔝 New top action: [${currTop.repo}] ${currTop.title}`, url: currTop.url });
   }
 
-  if (changes.length === 0) changes.push('No changes since last refresh.');
+  if (changes.length === 0) changes.push({ text: 'No changes since last refresh.' });
   return changes;
 }
 
@@ -263,5 +275,5 @@ console.log(`   🐛 ${stats.bugs} bugs | ✨ ${stats.features} features | 📋 
 console.log(`   🔝 Top action: [${topActions[0]?.repo}] ${topActions[0]?.title}`);
 console.log('');
 console.log('   📋 Changes:');
-changes.forEach(c => console.log(`      ${c}`));
+changes.forEach(c => console.log(`      ${c.text}`));
 console.log('\n   Run: npm run dev');

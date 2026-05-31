@@ -29,5 +29,6 @@ npm run build
 - **ES Modules** — The project uses `"type": "module"` in package.json. Use `import`/`export` syntax, not `require`.
 - **No framework** — The web UI is vanilla JS with direct DOM manipulation. No React/Vue/etc.
 - **Smoke test deduplication** — Both `dashboard.sh` and `generate.js` collapse repeated "🚨 Staging smoke test" issues per repo, keeping only the most recent. Maintain this behavior when modifying issue display logic.
-- **Scoring system** — `generate.js` scores issues by project priority, label type, recency, and penalizes auto-generated smoke test issues. The score is used for sorting only.
+- **Scoring system** — `generate.js` scores issues by project priority, severity label, label type, recency, and penalizes auto-generated smoke test issues. The score is used for sorting only.
+  - Severity labels: `severity:critical` (+40), `severity:high` (+25), `severity:medium` (+15), `severity:low` (+5)
 - **GitHub user** — Hardcoded as `lastcoolnameleft` in multiple files. Search all files if changing.

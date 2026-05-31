@@ -61,6 +61,9 @@ function renderTopActions() {
     const labels = action.labels?.map(l => l.name) || [];
     const type = labels.includes('bug') ? 'bug' : labels.includes('enhancement') ? 'enhancement' : 'triage';
     const typeLabel = type === 'bug' ? 'Fix Bug' : type === 'enhancement' ? 'Build Feature' : 'Triage';
+    const triageBtn = action.needsTriage
+      ? `<button class="btn-triage" onclick="triageIssue('${action.repo}', ${action.number}, this)">✨ Triage</button>`
+      : '';
     
     return `
       <div class="action-card">
@@ -71,6 +74,7 @@ function renderTopActions() {
           <div class="action-tags">
             <span class="tag">${action.projectCategory}</span>
             ${labels.filter(l => l !== 'bug' && l !== 'enhancement').map(l => `<span class="tag">${l}</span>`).join('')}
+            ${triageBtn}
           </div>
         </div>
         <div class="priority-badge">
@@ -89,7 +93,7 @@ function renderQueues() {
   const queueConfig = [
     { key: 'fix', title: 'Fix bugs', icon: '🐛' },
     { key: 'build', title: 'Build features', icon: '✨' },
-    { key: 'triage', title: 'Triage / other', icon: '📋' },
+    { key: 'triage', title: 'Inbox', icon: '📥' },
     { key: 'explore', title: 'Explore & tinker', icon: '🧪' },
   ];
   
@@ -104,7 +108,10 @@ function renderQueues() {
         ${items.slice(0, 5).map(item => `
           <div class="queue-item">
             <a href="${item.url}" target="_blank">${item.title}</a>
-            <div class="queue-item-meta">${item.repo} · ${daysAgo(item.updatedAt)}</div>
+            <div class="queue-item-meta">
+              ${item.repo} · ${daysAgo(item.updatedAt)}
+              ${item.needsTriage ? `<button class="btn-triage btn-triage-sm" onclick="triageIssue('${item.repo}', ${item.number}, this)">✨ Triage</button>` : ''}
+            </div>
           </div>
         `).join('')}
         ${items.length > 5 ? `<div class="queue-item"><span class="queue-item-meta">+${items.length - 5} more</span></div>` : ''}
@@ -152,6 +159,38 @@ window.copyAgentFix = function(repo, url) {
   const prompt = `Fix the staging smoke test failure in ${repo}. The issue is at ${url}. Check the latest CI logs, identify the root cause, and propose a fix. Do not merge without my approval.`;
   navigator.clipboard.writeText(prompt);
   alert(`Copied agent prompt for ${repo}!`);
+};
+
+// Triage an issue via Copilot
+window.triageIssue = async function(repo, number, btn) {
+  const action = data.topActions.find(a => a.repo === repo && a.number === number)
+    || Object.values(data.queues).flat().find(i => i.repo === repo && i.number === number);
+  const title = action?.title || '';
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Triaging...';
+
+  try {
+    const res = await fetch('/api/triage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ repo, number, title }),
+    });
+    const result = await res.json();
+    if (result.ok) {
+      btn.textContent = '✅ Done';
+      btn.classList.add('triaged');
+      // Mark as no longer needing triage locally
+      if (action) action.needsTriage = false;
+    } else {
+      btn.textContent = '❌ Failed';
+      setTimeout(() => { btn.textContent = '✨ Triage'; btn.disabled = false; }, 3000);
+    }
+  } catch (e) {
+    console.error(e);
+    btn.textContent = '❌ Failed';
+    setTimeout(() => { btn.textContent = '✨ Triage'; btn.disabled = false; }, 3000);
+  }
 };
 
 // Re-render all sections with current data
@@ -203,7 +242,12 @@ function showChanges(changes) {
   toast.className = 'changes-toast';
   toast.innerHTML = `
     <strong>What changed:</strong>
-    <ul>${changes.map(c => `<li>${c}</li>`).join('')}</ul>
+    <ul>${changes.map(c => {
+      if (c.url) {
+        return `<li><a href="${c.url}" target="_blank">${c.text}</a></li>`;
+      }
+      return `<li>${c.text}</li>`;
+    }).join('')}</ul>
     <button class="btn-dismiss" onclick="this.parentElement.remove()">✕</button>
   `;
   document.body.prepend(toast);

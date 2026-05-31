@@ -163,10 +163,10 @@ header h1 {
   background: var(--surface);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  padding: 0.35rem 0.75rem;
+  padding: 0.5rem 1rem;
   border-radius: var(--radius);
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   transition: background 0.2s, color 0.2s;
 }
 
@@ -415,6 +415,37 @@ header h1 {
   background: rgba(188, 140, 255, 0.1);
 }
 
+.btn-triage {
+  background: transparent;
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+}
+
+.btn-triage:hover {
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.btn-triage:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-triage.triaged {
+  border-color: var(--text-muted);
+  color: var(--text-muted);
+}
+
+.btn-triage-sm {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.65rem;
+}
+
 /* Changes toast */
 .changes-toast {
   position: fixed;
@@ -446,6 +477,15 @@ header h1 {
   padding: 0.15rem 0;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.changes-toast li a {
+  color: var(--accent-green);
+  text-decoration: none;
+}
+
+.changes-toast li a:hover {
+  text-decoration: underline;
 }
 
 .changes-toast .btn-dismiss {
