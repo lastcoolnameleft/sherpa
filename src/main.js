@@ -25,9 +25,9 @@ function renderStats() {
   const { stats } = data;
   el.innerHTML = `
     <div class="stat-card">
-      <div class="stat-label">Do today</div>
+      <div class="stat-label">Action items</div>
       <div class="stat-value">${stats.bugs + Math.min(stats.features, 3)}</div>
-      <div class="stat-sub">actionable items</div>
+      <div class="stat-sub">ready to work on</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">Active projects</div>
@@ -90,15 +90,18 @@ function renderTopActions() {
 function renderQueues() {
   const el = document.getElementById('queues');
   
+  // Collect all needs-triage items across all queues
+  const triageItems = Object.values(data.queues).flat().filter(i => i.needsTriage);
+
   const queueConfig = [
+    { key: 'needsTriage', title: 'Needs triage', icon: '✍️', items: triageItems },
     { key: 'fix', title: 'Fix bugs', icon: '🐛' },
     { key: 'build', title: 'Build features', icon: '✨' },
-    { key: 'triage', title: 'Inbox', icon: '📥' },
     { key: 'explore', title: 'Explore & tinker', icon: '🧪' },
   ];
   
   el.innerHTML = queueConfig.map(q => {
-    const items = data.queues[q.key] || [];
+    const items = q.items || data.queues[q.key] || [];
     return `
       <div class="queue-column">
         <div class="queue-header">
