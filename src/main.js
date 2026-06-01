@@ -117,13 +117,38 @@ function renderQueues() {
             </div>
           </div>
         `).join('')}
-        ${items.length > 5 ? `<div class="queue-item"><span class="queue-item-meta">+${items.length - 5} more</span></div>` : ''}
+        ${items.length > 5 ? `<div class="queue-item"><a href="#" class="queue-more-link" onclick="expandQueue(this, '${q.key}'); return false;">+${items.length - 5} more</a></div>` : ''}
       </div>
     `;
   }).join('');
 }
 
-// Render smoke tests
+// Expand a queue to show all items
+function expandQueue(link, queueKey) {
+  const queueConfig = [
+    { key: 'needsTriage', title: 'Needs triage', icon: '✍️', items: Object.values(data.queues).flat().filter(i => i.needsTriage) },
+    { key: 'fix', title: 'Fix bugs', icon: '🐛' },
+    { key: 'build', title: 'Build features', icon: '✨' },
+    { key: 'explore', title: 'Explore & tinker', icon: '🧪' },
+  ];
+  const q = queueConfig.find(c => c.key === queueKey);
+  const items = q.items || data.queues[q.key] || [];
+  const hidden = items.slice(5);
+  const container = link.closest('.queue-column');
+  const moreDiv = link.closest('.queue-item');
+  const html = hidden.map(item => `
+    <div class="queue-item">
+      <a href="${item.url}" target="_blank">${item.title}</a>
+      <div class="queue-item-meta">
+        ${item.repo} · ${daysAgo(item.updatedAt)}
+        ${item.needsTriage ? `<button class="btn-triage btn-triage-sm" onclick="triageIssue('${item.repo}', ${item.number}, this)">✨ Triage</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+  moreDiv.insertAdjacentHTML('beforebegin', html);
+  moreDiv.remove();
+}
+window.expandQueue = expandQueue;
 function renderSmokeTests() {
   if (!data.smokeTestSummary?.length) return;
   
